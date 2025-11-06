@@ -1,0 +1,80 @@
+{
+  "name": "production-environment",
+  "version": "1.0",
+  "description": "Production environment for our web application",
+  "infrastructure": {
+    "provider": "aws",
+    "region": "us-east-1",
+    "resources": [
+      {
+        "type": "ec2_instance",
+        "name": "web-server",
+        "ami": "ami-0abcdef1234567890",
+        "instance_type": "c5.xlarge",
+        "count": 4,
+        "tags": {
+          "Environment": "production",
+          "Role": "web-server"
+        }
+      },
+      {
+        "type": "rds_instance",
+        "name": "database",
+        "engine": "postgres",
+        "version": "13.2",
+        "instance_class": "db.r5.large",
+        "multi_az": true
+      },
+      {
+        "type": "elb",
+        "name": "web-load-balancer",
+        "listeners": [
+          {
+            "protocol": "http",
+            "port": 80
+          }
+        ]
+      }
+    ]
+  },
+  "configuration": {
+    "ansible_playbooks": [
+      {
+        "path": "playbooks/setup-web.yaml",
+        "hosts": "web-servers"
+      },
+      {
+        "path": "playbooks/setup-db.yaml",
+        "hosts": "databases"
+      },
+      {
+        "path": "playbooks/deploy-app.yaml",
+        "hosts": "all"
+      }
+    ],
+    "container_images": [
+      {
+        "name": "web-app",
+        "registry": "docker.io",
+        "repository": "myorg/web-app",
+        "tag": "v1.2.3"
+      },
+      {
+        "name": "cache-service",
+        "registry": "docker.io",
+        "repository": "myorg/cache-service",
+        "tag": "v2.1.0"
+      }
+    ]
+  },
+  "data_sync": {
+    "enabled": true,
+    "method": "s3",
+    "bucket": "prod-backups-company",
+    "paths": [
+      "/var/lib/postgresql",
+      "/opt/application/data",
+      "/var/log/application"
+    ]
+  }
+}

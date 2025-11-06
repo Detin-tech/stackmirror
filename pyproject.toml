@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+
+[project]
+name = "stackmirror"
+description = "A replication utility that clones entire environment definitions across infrastructures"
+readme = "README.md"
+authors = [{name = "Your Name", email = "your.email@example.com"}]
+license = {text = "MIT"}
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: System :: Systems Administration",
+]
+dynamic = ["version"]
+dependencies = [
+    "PyYAML>=6.0",
+    "click>=8.1.3",
+    "boto3>=1.26.137",
+    "ansible>=7.5.0",
+    "requests>=2.31.0",
+    "paramiko>=3.2.0",
+    "docker>=6.1.3",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.3.1",
+    "pytest-cov>=4.0.0",
+]
+dev = [
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/stackmirror"
+Repository = "https://github.com/yourusername/stackmirror"
+Documentation = "https://github.com/yourusername/stackmirror/blob/main/docs/index.md"
+
+[project.scripts]
+stackmirror = "stackmirror.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+write_to = "src/stackmirror/version.py"
+
+[tool.black]
+line-length = 88
+target-version = ['py38', 'py39', 'py310']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--verbose --cov=src --cov-report=term-missing"
